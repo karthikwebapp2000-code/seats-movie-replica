@@ -1,0 +1,64 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "sqlite" url = env("DATABASE_URL") }
+
+enum SourcePlatform { BOOKMYSHOW TICKETNEW }
+enum SeatStatus { AVAILABLE SOLD AISLE }
+
+model City {
+  id String @id @default(cuid())
+  name String @unique
+  cinemas Cinema[]
+}
+model Cinema {
+  id String @id @default(cuid())
+  name String
+  address String?
+  cityId String
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  screens Screen[]
+  @@unique([name, cityId])
+}
+model Screen {
+  id String @id @default(cuid())
+  name String
+  format String @default("STANDARD")
+  cinemaId String
+  cinema Cinema @relation(fields: [cinemaId], references: [id], onDelete: Cascade)
+  showtimes Showtime[]
+  @@unique([name, cinemaId])
+}
+model Movie {
+  id String @id @default(cuid())
+  title String @unique
+  language String
+  durationMins Int
+  certificate String @default("UA")
+  showtimes Showtime[]
+}
+model Showtime {
+  id String @id @default(cuid())
+  startsAt DateTime
+  sourcePlatform SourcePlatform
+  bookingUrl String
+  lastSyncedAt DateTime @default(now())
+  screenId String
+  screen Screen @relation(fields: [screenId], references: [id], onDelete: Cascade)
+  movieId String
+  movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  seats Seat[]
+  @@index([startsAt, movieId])
+}
+model Seat {
+  id String @id @default(cuid())
+  rowLabel String
+  seatNumber Int
+  gridX Int
+  gridY Int
+  category String @default("REGULAR")
+  price Float @default(180)
+  status SeatStatus @default(AVAILABLE)
+  showtimeId String
+  showtime Showtime @relation(fields: [showtimeId], references: [id], onDelete: Cascade)
+  @@unique([showtimeId, rowLabel, seatNumber])
+  @@index([showtimeId, gridY, gridX])
+}

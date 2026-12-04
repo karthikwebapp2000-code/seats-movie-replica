@@ -1,0 +1,1 @@
+{"name":"seats-movie-replica","private":true,"workspaces":["web"],"scripts":{"dev":"npm --workspace web run dev","build":"npm --workspace web run build","db:seed":"npm --workspace web run db:seed"}}

@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Seats — 3D Seat Finder",
+  "version": "1.0.0",
+  "description": "Score cinema seats and preview the auditorium in 3D on BookMyShow and TicketNew.",
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": ["http://localhost:3000/*", "https://*.bookmyshow.com/*", "https://*.ticketnew.com/*"],
+  "content_scripts": [{
+    "matches": ["https://*.bookmyshow.com/*", "https://*.ticketnew.com/*"],
+    "js": ["content.js"],
+    "run_at": "document_idle"
+  }],
+  "action": { "default_popup": "popup.html", "default_title": "Seats — 3D Seat Finder" }
+}
